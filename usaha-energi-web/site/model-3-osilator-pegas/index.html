@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi pegas dengan NumPy dan Matplotlib · Slide 14</title>
+<meta name="description" content="Mensimulasikan balok 0,5 kg pada pegas k = 200 N/m yang ditarik 30 cm tanpa gesekan. Kode menghitung posisi, kecepatan, lalu energi potensial, kinetik, dan mekanik selama satu periode, kemudian menggambarnya. Energi mekanik harus konstan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="../"><span class="dot"></span>Pemodelan Usaha &amp; Energi</a>
+  <nav aria-label="Model"><a href="../model-1-gaya-non-linear/">Model 1</a><a href="../model-2-pengereman-mobil/">Model 2</a><a href="../model-3-osilator-pegas/" aria-current="page">Model 3</a><a href="../model-4-gesekan-non-konservatif/">Model 4</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">MODEL 3: OSILATOR PEGAS</p>
+  <h1>Simulasi pegas dengan NumPy dan Matplotlib</h1>
+  <p class="meta"><span class="badge">Slide 14</span><span class="badge ghost">Python</span></p>
+  <p class="lead">Mensimulasikan balok 0,5 kg pada pegas k = 200 N/m yang ditarik 30 cm tanpa gesekan. Kode menghitung posisi, kecepatan, lalu energi potensial, kinetik, dan mekanik selama satu periode, kemudian menggambarnya. Energi mekanik harus konstan.</p>
+</section>
+
+<section aria-labelledby="h-code">
+  <div class="sect-head"><h2 id="h-code">Kode Python</h2></div>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide14.py</span>
+      <button class="copy" type="button" data-target="code-2" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</pre>
+      <pre class="code"><code id="code-2" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">import</span> matplotlib.pyplot <span class="tk-k">as</span> plt
+
+k, m, A = <span class="tk-n">200.0</span>, <span class="tk-n">0.5</span>, <span class="tk-n">0.30</span>       <span class="tk-c"># N/m, kg, amplitudo (m)</span>
+w = np.sqrt(k/m)                 <span class="tk-c"># frekuensi sudut (rad/s)</span>
+t = np.linspace(<span class="tk-n">0</span>, <span class="tk-n">2</span>*np.pi/w, <span class="tk-n">400</span>)
+
+x = A*np.cos(w*t)                <span class="tk-c"># posisi</span>
+v = -A*w*np.sin(w*t)             <span class="tk-c"># kecepatan</span>
+
+Ep = <span class="tk-n">0.5</span>*k*x**<span class="tk-n">2</span>
+Ek = <span class="tk-n">0.5</span>*m*v**<span class="tk-n">2</span>
+EM = Ep + Ek                     <span class="tk-c"># harus konstan</span>
+
+plt.plot(t, Ep, label=<span class="tk-s">"Ep"</span>)
+plt.plot(t, Ek, label=<span class="tk-s">"Ek"</span>)
+plt.plot(t, EM, <span class="tk-s">"--"</span>, label=<span class="tk-s">"EM"</span>)
+plt.xlabel(<span class="tk-s">"t (s)"</span>); plt.ylabel(<span class="tk-s">"Energi (J)"</span>)
+plt.legend(); plt.show()
+<span class="tk-b">print</span>(<span class="tk-s">f"EM = {EM.mean():.2f} J"</span>)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-exp">
+  <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
+  <ol class="explain">
+    <li><pre class="snip"><code>import numpy as np
+import matplotlib.pyplot as plt</code></pre><p>NumPy untuk perhitungan array, Matplotlib untuk grafik.</p></li>
+    <li><pre class="snip"><code>k, m, A = 200.0, 0.5, 0.30</code></pre><p>Konstanta pegas (N/m), massa (kg), dan amplitudo (m).</p></li>
+    <li><pre class="snip"><code>w = np.sqrt(k/m)
+t = np.linspace(0, 2*np.pi/w, 400)</code></pre><p>Frekuensi sudut ω = √(k/m), lalu 400 titik waktu dari 0 sampai satu periode (2π/ω).</p></li>
+    <li><pre class="snip"><code>x = A*np.cos(w*t)
+v = -A*w*np.sin(w*t)</code></pre><p>Posisi x(t) = A cos(ωt) dan kecepatan v(t) = −Aω sin(ωt).</p></li>
+    <li><pre class="snip"><code>Ep = 0.5*k*x**2
+Ek = 0.5*m*v**2
+EM = Ep + Ek</code></pre><p>Energi potensial pegas, energi kinetik, dan energi mekanik total. EM seharusnya konstan.</p></li>
+    <li><pre class="snip"><code>plt.plot(t, Ep, label=&quot;Ep&quot;)
+...
+plt.legend(); plt.show()</code></pre><p>Menggambar Ep, Ek, dan EM (garis putus-putus) terhadap waktu, lengkap dengan label sumbu dan legenda.</p></li>
+    <li><pre class="snip"><code>print(f&quot;EM = {EM.mean():.2f} J&quot;)</code></pre><p>Menampilkan rata-rata EM. Jika modelnya benar, nilainya sama dengan EM di setiap titik waktu.</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-out">
+  <div class="sect-head"><h2 id="h-out">Hasil output program</h2><span class="src">Sumber: Slide 12, 13, dan 14</span></div>
+  <div class="stats"><div class="stat amber"><div class="v">9 J</div><div class="l">Energi mekanik total, konstan di setiap t</div></div><div class="stat teal"><div class="v">ω = 20 rad/s</div><div class="l">Frekuensi sudut</div></div><div class="stat teal"><div class="v">T ≈ 0,31 s</div><div class="l">Periode getaran</div></div></div>
+  <p class="note">Ep dan Ek saling bertukar, sedangkan garis EM datar di 9 J. Itulah kekekalan energi mekanik.</p>
+  <figure class="fig"><img src="../assets/slide13-grafik.png" alt="Grafik Ep, Ek, dan EM terhadap fase (satu siklus penuh), dari slide 13" loading="lazy"><figcaption>Grafik Ep, Ek, dan EM terhadap fase (satu siklus penuh), dari slide 13</figcaption></figure>
+</section>
+<nav class="pager" aria-label="Navigasi halaman"><a href="../model-2-pengereman-mobil/"><small>← Sebelumnya</small><span>Model 2</span></a><a class="r" href="../model-4-gesekan-non-konservatif/"><small>Berikutnya →</small><span>Model 4</span></a></nav>
+</main>
+<footer class="wrap foot">Fisika Komputasi Dasar · Pemodelan Persamaan Usaha dan Energi</footer>
+<script src="../assets/copy.js"></script>
+</body></html>

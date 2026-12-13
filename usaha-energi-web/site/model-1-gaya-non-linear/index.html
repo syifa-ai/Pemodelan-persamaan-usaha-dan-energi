@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usaha dihitung dengan integrasi numerik · Slide 5</title>
+<meta name="description" content="Menghitung usaha dari gaya non-linear F(x) = 5x³ + 2x pada kotak bermassa 2 kg yang didorong dari x = 0 sampai x = 4 m, memakai integrasi numerik quad() dari SciPy. Usaha tersebut kemudian dipakai untuk mencari kecepatan akhir benda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="../"><span class="dot"></span>Pemodelan Usaha &amp; Energi</a>
+  <nav aria-label="Model"><a href="../model-1-gaya-non-linear/" aria-current="page">Model 1</a><a href="../model-2-pengereman-mobil/">Model 2</a><a href="../model-3-osilator-pegas/">Model 3</a><a href="../model-4-gesekan-non-konservatif/">Model 4</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">MODEL 1: GAYA NON-LINEAR</p>
+  <h1>Usaha dihitung dengan integrasi numerik</h1>
+  <p class="meta"><span class="badge">Slide 5</span><span class="badge ghost">Python</span></p>
+  <p class="lead">Menghitung usaha dari gaya non-linear F(x) = 5x³ + 2x pada kotak bermassa 2 kg yang didorong dari x = 0 sampai x = 4 m, memakai integrasi numerik quad() dari SciPy. Usaha tersebut kemudian dipakai untuk mencari kecepatan akhir benda.</p>
+</section>
+
+<section aria-labelledby="h-code">
+  <div class="sect-head"><h2 id="h-code">Kode Python</h2></div>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide05.py</span>
+      <button class="copy" type="button" data-target="code-0" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</pre>
+      <pre class="code"><code id="code-0" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">from</span> scipy.integrate <span class="tk-k">import</span> quad
+
+m = <span class="tk-n">2.0</span>                          <span class="tk-c"># massa kotak (kg)</span>
+
+<span class="tk-k">def</span> <span class="tk-f">F</span>(x):
+    <span class="tk-k">return</span> <span class="tk-n">5</span>*x**<span class="tk-n">3</span> + <span class="tk-n">2</span>*x          <span class="tk-c"># gaya non-linear (N)</span>
+
+W, _ = quad(F, <span class="tk-n">0</span>, <span class="tk-n">4</span>)             <span class="tk-c"># usaha = integral F(x) dx</span>
+v_akhir = np.sqrt(<span class="tk-n">2</span>*W/m)         <span class="tk-c"># dari W = ½mv²</span>
+
+<span class="tk-b">print</span>(<span class="tk-s">f"Usaha W = {W:.2f} J"</span>)
+<span class="tk-b">print</span>(<span class="tk-s">f"Kecepatan akhir = {v_akhir:.2f} m/s"</span>)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-exp">
+  <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
+  <ol class="explain">
+    <li><pre class="snip"><code>import numpy as np
+from scipy.integrate import quad</code></pre><p>NumPy dipakai untuk fungsi matematika (akar kuadrat). quad adalah fungsi integrasi numerik dari SciPy.</p></li>
+    <li><pre class="snip"><code>m = 2.0</code></pre><p>Massa kotak, 2 kg.</p></li>
+    <li><pre class="snip"><code>def F(x):
+    return 5*x**3 + 2*x</code></pre><p>Gaya non-linear sebagai fungsi posisi: F(x) = 5x³ + 2x (dalam newton).</p></li>
+    <li><pre class="snip"><code>W, _ = quad(F, 0, 4)</code></pre><p>Menghitung integral F(x) dx dari 0 sampai 4, yaitu luas di bawah kurva gaya. quad() mengembalikan dua nilai (hasil integral dan taksiran galat); galatnya diabaikan dengan tanda _.</p></li>
+    <li><pre class="snip"><code>v_akhir = np.sqrt(2*W/m)</code></pre><p>Kecepatan akhir dari hubungan W = ½mv², sehingga v = √(2W/m).</p></li>
+    <li><pre class="snip"><code>print(f&quot;Usaha W = {W:.2f} J&quot;)
+print(f&quot;Kecepatan akhir = {v_akhir:.2f} m/s&quot;)</code></pre><p>Menampilkan usaha dan kecepatan akhir dengan dua angka di belakang koma.</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-out">
+  <div class="sect-head"><h2 id="h-out">Hasil output program</h2><span class="src">Sumber: Slide 6</span></div>
+  <div class="stats"><div class="stat orange"><div class="v">336 J</div><div class="l">Usaha yang dilakukan gaya</div></div><div class="stat amber"><div class="v">18,33 m/s</div><div class="l">Kecepatan akhir benda 2 kg</div></div></div>
+  <p class="note">Cek cepat dari slide 6: v = √(2W/m) = √(2·336/2) = √336 ≈ 18,33 m/s. Secara analitik, integralnya 5x⁴/4 + x² dan bernilai 320 + 16 = 336 J di x = 4.</p>
+</section>
+<nav class="pager" aria-label="Navigasi halaman"><a href="../"><small>← Beranda</small><span>Semua model</span></a><a class="r" href="../model-2-pengereman-mobil/"><small>Berikutnya →</small><span>Model 2</span></a></nav>
+</main>
+<footer class="wrap foot">Fisika Komputasi Dasar · Pemodelan Persamaan Usaha dan Energi</footer>
+<script src="../assets/copy.js"></script>
+</body></html>

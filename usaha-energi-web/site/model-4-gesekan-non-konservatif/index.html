@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kode peluruhan energi akibat gesekan · Slide 17</title>
+<meta name="description" content="Balok 2 kg dengan energi mekanik awal meluncur sejauh 12 m pada lintasan kasar (μk = 0,15). Kode menghitung energi awal, gaya gesek, kalor yang muncul (usaha melawan gesek), dan energi mekanik sisa, lalu memplot penurunan energi terhadap jarak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="../"><span class="dot"></span>Pemodelan Usaha &amp; Energi</a>
+  <nav aria-label="Model"><a href="../model-1-gaya-non-linear/">Model 1</a><a href="../model-2-pengereman-mobil/">Model 2</a><a href="../model-3-osilator-pegas/">Model 3</a><a href="../model-4-gesekan-non-konservatif/" aria-current="page">Model 4</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">MODEL 4: SISTEM NON-KONSERVATIF (GESEKAN)</p>
+  <h1>Kode peluruhan energi akibat gesekan</h1>
+  <p class="meta"><span class="badge">Slide 17</span><span class="badge ghost">Python</span></p>
+  <p class="lead">Balok 2 kg dengan energi mekanik awal meluncur sejauh 12 m pada lintasan kasar (μk = 0,15). Kode menghitung energi awal, gaya gesek, kalor yang muncul (usaha melawan gesek), dan energi mekanik sisa, lalu memplot penurunan energi terhadap jarak.</p>
+</section>
+
+<section aria-labelledby="h-code">
+  <div class="sect-head"><h2 id="h-code">Kode Python</h2></div>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide17.py</span>
+      <button class="copy" type="button" data-target="code-3" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+      <pre class="code"><code id="code-3" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">import</span> matplotlib.pyplot <span class="tk-k">as</span> plt
+
+m, g, mu_k = <span class="tk-n">2.0</span>, <span class="tk-n">9.8</span>, <span class="tk-n">0.15</span>      <span class="tk-c"># massa, gravitasi, koef. gesek kinetik</span>
+h, v0, d = <span class="tk-n">5.0</span>, <span class="tk-n">10.0</span>, <span class="tk-n">12.0</span>       <span class="tk-c"># tinggi (m), kecepatan awal (m/s), panjang (m)</span>
+
+EM_awal = m*g*h + <span class="tk-n">0.5</span>*m*v0**<span class="tk-n">2</span>    <span class="tk-c"># energi mekanik awal</span>
+f_k = mu_k*m*g                   <span class="tk-c"># gaya gesek kinetik</span>
+Q = f_k*d                        <span class="tk-c"># kalor = usaha gesek</span>
+EM_akhir = EM_awal - Q
+
+s = np.linspace(<span class="tk-n">0</span>, d, <span class="tk-n">100</span>)
+EM_s = EM_awal - f_k*s           <span class="tk-c"># energi sisa di tiap posisi</span>
+plt.plot(s, EM_s); plt.xlabel(<span class="tk-s">"s (m)"</span>); plt.ylabel(<span class="tk-s">"EM (J)"</span>)
+<span class="tk-b">print</span>(<span class="tk-s">f"EM akhir = {EM_akhir:.2f} J"</span>)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-exp">
+  <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
+  <ol class="explain">
+    <li><pre class="snip"><code>import numpy as np
+import matplotlib.pyplot as plt</code></pre><p>NumPy untuk array, Matplotlib untuk grafik.</p></li>
+    <li><pre class="snip"><code>m, g, mu_k = 2.0, 9.8, 0.15
+h, v0, d = 5.0, 10.0, 12.0</code></pre><p>Massa (kg), gravitasi (m/s²), koefisien gesek kinetik; lalu tinggi (m), kecepatan awal (m/s), dan panjang lintasan (m).</p></li>
+    <li><pre class="snip"><code>EM_awal = m*g*h + 0.5*m*v0**2</code></pre><p>Energi mekanik awal = energi potensial + energi kinetik.</p></li>
+    <li><pre class="snip"><code>f_k = mu_k*m*g
+Q = f_k*d</code></pre><p>Gaya gesek kinetik f = μk·m·g (gaya normal dianggap sama dengan mg), dan kalor Q = f·d, yaitu usaha melawan gesek.</p></li>
+    <li><pre class="snip"><code>EM_akhir = EM_awal - Q</code></pre><p>Energi mekanik akhir = energi awal dikurangi kalor yang hilang.</p></li>
+    <li><pre class="snip"><code>s = np.linspace(0, d, 100)
+EM_s = EM_awal - f_k*s</code></pre><p>Energi sisa di tiap posisi s sepanjang lintasan. Karena gaya gesek konstan, penurunannya garis lurus.</p></li>
+    <li><pre class="snip"><code>plt.plot(s, EM_s); plt.xlabel(&quot;s (m)&quot;); plt.ylabel(&quot;EM (J)&quot;)</code></pre><p>Menggambar EM terhadap jarak s dengan label sumbu.</p></li>
+    <li><pre class="snip"><code>print(f&quot;EM akhir = {EM_akhir:.2f} J&quot;)</code></pre><p>Menampilkan energi mekanik akhir dengan dua desimal.</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-out">
+  <div class="sect-head"><h2 id="h-out">Hasil output program</h2><span class="src">Sumber: Slide 16 dan 17</span></div>
+  <div class="stats"><div class="stat amber"><div class="v">198 J</div><div class="l">Energi mekanik awal</div></div><div class="stat orange"><div class="v">35,28 J</div><div class="l">Kalor yang hilang ke gesekan</div></div><div class="stat teal"><div class="v">162,72 J</div><div class="l">Energi mekanik sisa di dasar</div></div></div>
+  <p class="note">Asumsi dari slide 16: gaya normal sama dengan mg, dan gesekan bekerja sepanjang 12 m. Gaya gesek 2,94 N, sehingga Q = 2,94 × 12 = 35,28 J.</p>
+  <figure class="fig"><img src="../assets/slide16-grafik.png" alt="Grafik energi mekanik turun garis lurus saat meluncur, dari slide 16" loading="lazy"><figcaption>Grafik energi mekanik turun garis lurus saat meluncur, dari slide 16</figcaption></figure>
+</section>
+<nav class="pager" aria-label="Navigasi halaman"><a href="../model-3-osilator-pegas/"><small>← Sebelumnya</small><span>Model 3</span></a><a class="r" href="../"><small>Selesai →</small><span>Semua model</span></a></nav>
+</main>
+<footer class="wrap foot">Fisika Komputasi Dasar · Pemodelan Persamaan Usaha dan Energi</footer>
+<script src="../assets/copy.js"></script>
+</body></html>

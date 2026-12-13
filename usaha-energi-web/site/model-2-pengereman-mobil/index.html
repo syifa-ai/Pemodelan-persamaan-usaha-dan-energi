@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energi kinetik harus diserap rem · Slide 9</title>
+<meta name="description" content="Mobil bermassa total 1.200 kg (1.100 kg + 2 penumpang × 50 kg) melaju 108 km/jam dan harus berhenti tepat di garis lampu merah sejauh 50 m. Kode menghitung usaha rem dari teorema usaha-energi (W = ΔEK) lalu gaya rem rata-ratanya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="../"><span class="dot"></span>Pemodelan Usaha &amp; Energi</a>
+  <nav aria-label="Model"><a href="../model-1-gaya-non-linear/">Model 1</a><a href="../model-2-pengereman-mobil/" aria-current="page">Model 2</a><a href="../model-3-osilator-pegas/">Model 3</a><a href="../model-4-gesekan-non-konservatif/">Model 4</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">MODEL 2: TEOREMA USAHA-ENERGI (PENGEREMAN MOBIL)</p>
+  <h1>Energi kinetik harus diserap rem</h1>
+  <p class="meta"><span class="badge">Slide 9</span><span class="badge ghost">Python</span></p>
+  <p class="lead">Mobil bermassa total 1.200 kg (1.100 kg + 2 penumpang × 50 kg) melaju 108 km/jam dan harus berhenti tepat di garis lampu merah sejauh 50 m. Kode menghitung usaha rem dari teorema usaha-energi (W = ΔEK) lalu gaya rem rata-ratanya.</p>
+</section>
+
+<section aria-labelledby="h-code">
+  <div class="sect-head"><h2 id="h-code">Kode Python</h2></div>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide09.py</span>
+      <button class="copy" type="button" data-target="code-1" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</pre>
+      <pre class="code"><code id="code-1" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+
+m = <span class="tk-n">1100</span> + <span class="tk-n">2</span>*<span class="tk-n">50</span>              <span class="tk-c"># mobil + 2 penumpang (kg)</span>
+v1 = <span class="tk-n">108</span>/<span class="tk-n">3.6</span>                 <span class="tk-c"># 108 km/jam = 30 m/s</span>
+v2 = <span class="tk-n">0.0</span>                     <span class="tk-c"># berhenti penuh</span>
+d = <span class="tk-n">50.0</span>                     <span class="tk-c"># jarak ke lampu merah (m)</span>
+
+EK_awal = <span class="tk-n">0.5</span>*m*v1**<span class="tk-n">2</span>
+W = <span class="tk-n">0.5</span>*m*v2**<span class="tk-n">2</span> - EK_awal    <span class="tk-c"># usaha rem (negatif)</span>
+F_rem = W/d                  <span class="tk-c"># gaya rem rata-rata</span>
+
+<span class="tk-b">print</span>(<span class="tk-s">f"Usaha rem = {W/1000:.1f} kJ"</span>)
+<span class="tk-b">print</span>(<span class="tk-s">f"Gaya rem  = {F_rem/1000:.2f} kN"</span>)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-exp">
+  <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
+  <ol class="explain">
+    <li><pre class="snip"><code>import numpy as np</code></pre><p>Mengimpor NumPy (pada kode ini belum dipakai secara langsung).</p></li>
+    <li><pre class="snip"><code>m = 1100 + 2*50
+v1 = 108/3.6
+v2 = 0.0
+d = 50.0</code></pre><p>Data soal: massa total (kg), kecepatan awal 108 km/jam dikonversi ke 30 m/s (dibagi 3,6), kecepatan akhir 0 karena berhenti penuh, dan jarak ke lampu merah 50 m.</p></li>
+    <li><pre class="snip"><code>EK_awal = 0.5*m*v1**2</code></pre><p>Energi kinetik awal, ½mv₁².</p></li>
+    <li><pre class="snip"><code>W = 0.5*m*v2**2 - EK_awal</code></pre><p>Teorema usaha-energi: W = EK akhir − EK awal. Karena mobil berhenti, W bernilai negatif (gaya rem melawan arah gerak).</p></li>
+    <li><pre class="snip"><code>F_rem = W/d</code></pre><p>Gaya rem rata-rata dari F = W/d.</p></li>
+    <li><pre class="snip"><code>print(f&quot;Usaha rem = {W/1000:.1f} kJ&quot;)
+print(f&quot;Gaya rem  = {F_rem/1000:.2f} kN&quot;)</code></pre><p>Menampilkan usaha rem dalam kJ (1 desimal) dan gaya rem dalam kN (2 desimal).</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-out">
+  <div class="sect-head"><h2 id="h-out">Hasil output program</h2><span class="src">Sumber: Slide 9</span></div>
+  <div class="stats"><div class="stat amber"><div class="v">540 kJ</div><div class="l">Energi kinetik awal yang harus diserap rem</div></div><div class="stat orange"><div class="v">−10,80 kN</div><div class="l">Gaya rem rata-rata, berlawanan arah gerak</div></div></div>
+  <p class="note">Energi kinetik awal: ½ × 1.200 × 30² = 540.000 J. Gaya rem rata-rata = −540.000 / 50 = −10.800 N.</p>
+</section>
+<nav class="pager" aria-label="Navigasi halaman"><a href="../model-1-gaya-non-linear/"><small>← Sebelumnya</small><span>Model 1</span></a><a class="r" href="../model-3-osilator-pegas/"><small>Berikutnya →</small><span>Model 3</span></a></nav>
+</main>
+<footer class="wrap foot">Fisika Komputasi Dasar · Pemodelan Persamaan Usaha dan Energi</footer>
+<script src="../assets/copy.js"></script>
+</body></html>
