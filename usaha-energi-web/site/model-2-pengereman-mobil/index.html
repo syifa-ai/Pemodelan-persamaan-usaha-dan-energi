@@ -65,6 +65,115 @@ F_rem = W/d                  <span class="tk-c"># gaya rem rata-rata</span>
   </div>
 </section>
 
+<section aria-labelledby="h-anim"><div class="sect-head"><h2 id="h-anim">Versi animasi (matplotlib.animation)</h2><span class="src">Tambahan, bukan dari slide</span></div><p class="note" style="margin:0 0 14px">Versi tambahan: mobil mendekati lampu merah sejauh 50 m (panel atas), sementara energi kinetik turun dan usaha rem makin negatif (panel bawah). Perhitungannya sama dengan kode slide 9.</p>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide09_animasi.py</span>
+      <button class="copy" type="button" data-target="code-1-anim" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</pre>
+      <pre class="code"><code id="code-1-anim" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">import</span> matplotlib.pyplot <span class="tk-k">as</span> plt
+<span class="tk-k">from</span> matplotlib.animation <span class="tk-k">import</span> FuncAnimation
+
+m = <span class="tk-n">1100</span> + <span class="tk-n">2</span>*<span class="tk-n">50</span>                  <span class="tk-c"># mobil + 2 penumpang (kg)</span>
+v1 = <span class="tk-n">108</span>/<span class="tk-n">3.6</span>                     <span class="tk-c"># 108 km/jam = 30 m/s</span>
+v2 = <span class="tk-n">0.0</span>                         <span class="tk-c"># berhenti penuh</span>
+d = <span class="tk-n">50.0</span>                         <span class="tk-c"># jarak ke lampu merah (m)</span>
+
+EK_awal = <span class="tk-n">0.5</span>*m*v1**<span class="tk-n">2</span>
+W = <span class="tk-n">0.5</span>*m*v2**<span class="tk-n">2</span> - EK_awal        <span class="tk-c"># usaha rem (negatif)</span>
+F_rem = W/d                      <span class="tk-c"># gaya rem rata-rata</span>
+
+s = np.linspace(<span class="tk-n">0</span>, d, <span class="tk-n">100</span>)
+EK_s = EK_awal + F_rem*s         <span class="tk-c"># energi kinetik sisa di tiap posisi</span>
+W_s = F_rem*s                    <span class="tk-c"># usaha rem yang terkumpul</span>
+
+fig, (ax1, ax2) = plt.subplots(<span class="tk-n">2</span>, <span class="tk-n">1</span>, figsize=(<span class="tk-n">7</span>, <span class="tk-n">6</span>))
+
+<span class="tk-c"># Panel atas: mobil mendekati lampu merah</span>
+ax1.set_xlim(-<span class="tk-n">2</span>, d + <span class="tk-n">3</span>); ax1.set_ylim(-<span class="tk-n">1</span>, <span class="tk-n">1.5</span>)
+ax1.set_yticks([]); ax1.set_xlabel(<span class="tk-s">"s (m)"</span>)
+ax1.axhline(<span class="tk-n">0</span>, color=<span class="tk-s">"gray"</span>, lw=<span class="tk-n">3</span>)
+ax1.axvline(d, color=<span class="tk-s">"tab:red"</span>, lw=<span class="tk-n">3</span>)
+ax1.text(d - <span class="tk-n">1</span>, <span class="tk-n">1.1</span>, <span class="tk-s">"lampu merah"</span>, color=<span class="tk-s">"tab:red"</span>, ha=<span class="tk-s">"right"</span>)
+mobil, = ax1.plot([], [], <span class="tk-s">"s"</span>, ms=<span class="tk-n">26</span>, color=<span class="tk-s">"tab:orange"</span>)
+
+<span class="tk-c"># Panel bawah: EK turun, usaha rem makin negatif</span>
+ax2.set_xlim(<span class="tk-n">0</span>, d); ax2.set_ylim(-<span class="tk-n">1.1</span>*EK_awal/<span class="tk-n">1000</span>, <span class="tk-n">1.1</span>*EK_awal/<span class="tk-n">1000</span>)
+ax2.set_xlabel(<span class="tk-s">"s (m)"</span>); ax2.set_ylabel(<span class="tk-s">"Energi (kJ)"</span>)
+ax2.axhline(<span class="tk-n">0</span>, color=<span class="tk-s">"gray"</span>, lw=<span class="tk-n">0.8</span>)
+g_EK, = ax2.plot([], [], color=<span class="tk-s">"tab:orange"</span>, label=<span class="tk-s">"EK"</span>)
+g_W, = ax2.plot([], [], color=<span class="tk-s">"tab:red"</span>, ls=<span class="tk-s">"--"</span>, label=<span class="tk-s">"Usaha rem"</span>)
+ax2.legend(loc=<span class="tk-s">"center right"</span>)
+fig.tight_layout()
+
+<span class="tk-k">def</span> <span class="tk-f">update</span>(i):
+    mobil.set_data([s[i]], [<span class="tk-n">0.3</span>])
+    g_EK.set_data(s[:i+<span class="tk-n">1</span>], EK_s[:i+<span class="tk-n">1</span>]/<span class="tk-n">1000</span>)
+    g_W.set_data(s[:i+<span class="tk-n">1</span>], W_s[:i+<span class="tk-n">1</span>]/<span class="tk-n">1000</span>)
+    <span class="tk-k">return</span> mobil, g_EK, g_W
+
+ani = FuncAnimation(fig, update, frames=len(s), interval=<span class="tk-n">40</span>, blit=True)
+ani.save(<span class="tk-s">"pengereman.gif"</span>, writer=<span class="tk-s">"pillow"</span>, fps=<span class="tk-n">25</span>)   <span class="tk-c"># simpan sebagai GIF</span>
+plt.show()
+<span class="tk-b">print</span>(<span class="tk-s">f"Usaha rem = {W/1000:.1f} kJ"</span>)
+<span class="tk-b">print</span>(<span class="tk-s">f"Gaya rem  = {F_rem/1000:.2f} kN"</span>)</code></pre>
+    </div>
+  </div>
+<figure class="fig"><img src="../assets/pengereman.gif" alt="Animasi mobil mengerem sejauh 50 m: energi kinetik turun, usaha rem makin negatif" loading="lazy"><figcaption>Hasil animasi dari kode di atas (disimpan sebagai pengereman.gif). Di komputer sendiri, plt.show() juga membuka jendela animasi interaktif. Perlu: pip install pillow.</figcaption></figure></section>
+
 <section aria-labelledby="h-exp">
   <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
   <ol class="explain">

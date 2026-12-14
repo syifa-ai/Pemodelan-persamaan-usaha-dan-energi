@@ -35,7 +35,10 @@ PAGES = [
         result_note="Cek cepat dari slide 6: v = √(2W/m) = √(2·336/2) = √336 ≈ 18,33 m/s. "
                     "Secara analitik, integralnya 5x⁴/4 + x² dan bernilai 320 + 16 = 336 J di x = 4.",
         result_src="Slide 6",
-        image=None, anim=None,
+        image=None, anim=dict(file="slide05_animasi.py", gif="usaha_integral.gif",
+                  alt="Animasi luas di bawah kurva F(x) yang terisi bertahap, usaha W dan kecepatan v bertambah",
+                  text="Versi tambahan: luas di bawah kurva F(x) terisi bertahap dari x = 0 sampai 4 m (panel atas), "
+                       "sementara usaha W terkumpul (panel bawah). Nilai W dan v di pojok akhirnya sama dengan hasil kode slide 5."),
     ),
     dict(
         slug="model-2-pengereman-mobil", file="slide09.py", slide=9,
@@ -65,7 +68,10 @@ PAGES = [
         result_note="Energi kinetik awal: ½ × 1.200 × 30² = 540.000 J. "
                     "Gaya rem rata-rata = −540.000 / 50 = −10.800 N.",
         result_src="Slide 9",
-        image=None, anim=None,
+        image=None, anim=dict(file="slide09_animasi.py", gif="pengereman.gif",
+                  alt="Animasi mobil mengerem sejauh 50 m: energi kinetik turun, usaha rem makin negatif",
+                  text="Versi tambahan: mobil mendekati lampu merah sejauh 50 m (panel atas), sementara energi kinetik turun "
+                       "dan usaha rem makin negatif (panel bawah). Perhitungannya sama dengan kode slide 9."),
     ),
     dict(
         slug="model-3-osilator-pegas", file="slide14.py", slide=14,
