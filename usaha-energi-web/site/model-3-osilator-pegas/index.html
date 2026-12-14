@@ -79,6 +79,113 @@ plt.legend(); plt.show()
   </div>
 </section>
 
+<section aria-labelledby="h-anim"><div class="sect-head"><h2 id="h-anim">Versi animasi (matplotlib.animation)</h2><span class="src">Tambahan, bukan dari slide</span></div><p class="note" style="margin:0 0 14px">Versi tambahan: balok bergerak bolak-balik pada pegas (panel atas) sementara grafik Ep, Ek, dan EM tergambar bertahap terhadap waktu (panel bawah). Perhitungannya sama dengan kode slide 14.</p>
+  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">slide14_animasi.py</span>
+      <button class="copy" type="button" data-target="code-2-anim" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46</pre>
+      <pre class="code"><code id="code-2-anim" class="language-python"><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">import</span> matplotlib.pyplot <span class="tk-k">as</span> plt
+<span class="tk-k">from</span> matplotlib.animation <span class="tk-k">import</span> FuncAnimation
+
+k, m, A = <span class="tk-n">200.0</span>, <span class="tk-n">0.5</span>, <span class="tk-n">0.30</span>      <span class="tk-c"># N/m, kg, amplitudo (m)</span>
+w = np.sqrt(k/m)                <span class="tk-c"># frekuensi sudut (rad/s)</span>
+t = np.linspace(<span class="tk-n">0</span>, <span class="tk-n">2</span>*np.pi/w, <span class="tk-n">400</span>)
+
+x = A*np.cos(w*t)               <span class="tk-c"># posisi</span>
+v = -A*w*np.sin(w*t)            <span class="tk-c"># kecepatan</span>
+
+Ep = <span class="tk-n">0.5</span>*k*x**<span class="tk-n">2</span>
+Ek = <span class="tk-n">0.5</span>*m*v**<span class="tk-n">2</span>
+EM = Ep + Ek                    <span class="tk-c"># harus konstan</span>
+
+fig, (ax1, ax2) = plt.subplots(<span class="tk-n">2</span>, <span class="tk-n">1</span>, figsize=(<span class="tk-n">7</span>, <span class="tk-n">6</span>))
+
+<span class="tk-c"># Panel atas: balok bergerak pada pegas</span>
+ax1.set_xlim(-<span class="tk-n">0.4</span>, <span class="tk-n">0.4</span>); ax1.set_ylim(-<span class="tk-n">0.1</span>, <span class="tk-n">0.1</span>)
+ax1.set_yticks([]); ax1.set_xlabel(<span class="tk-s">"x (m)"</span>)
+ax1.axvline(<span class="tk-n">0</span>, color=<span class="tk-s">"gray"</span>, ls=<span class="tk-s">":"</span>)
+balok, = ax1.plot([], [], <span class="tk-s">"s"</span>, ms=<span class="tk-n">28</span>, color=<span class="tk-s">"tab:orange"</span>)
+pegas, = ax1.plot([], [], <span class="tk-s">"k-"</span>, lw=<span class="tk-n">1.5</span>)
+
+<span class="tk-c"># Panel bawah: Ep, Ek, EM terhadap waktu</span>
+ax2.set_xlim(<span class="tk-n">0</span>, t[-<span class="tk-n">1</span>]); ax2.set_ylim(<span class="tk-n">0</span>, <span class="tk-n">1.15</span>*EM.max())
+ax2.set_xlabel(<span class="tk-s">"t (s)"</span>); ax2.set_ylabel(<span class="tk-s">"Energi (J)"</span>)
+g_Ep, = ax2.plot([], [], label=<span class="tk-s">"Ep"</span>)
+g_Ek, = ax2.plot([], [], label=<span class="tk-s">"Ek"</span>)
+g_EM, = ax2.plot([], [], <span class="tk-s">"--"</span>, label=<span class="tk-s">"EM"</span>)
+ax2.legend(loc=<span class="tk-s">"upper right"</span>)
+fig.tight_layout()
+
+<span class="tk-k">def</span> <span class="tk-f">update</span>(i):
+    balok.set_data([x[i]], [<span class="tk-n">0</span>])
+    xs = np.linspace(-<span class="tk-n">0.4</span>, x[i] - <span class="tk-n">0.03</span>, <span class="tk-n">40</span>)      <span class="tk-c"># dinding sampai balok</span>
+    pegas.set_data(xs, <span class="tk-n">0.02</span>*np.sin(np.linspace(<span class="tk-n">0</span>, <span class="tk-n">14</span>*np.pi, <span class="tk-n">40</span>)))
+    g_Ep.set_data(t[:i+<span class="tk-n">1</span>], Ep[:i+<span class="tk-n">1</span>])
+    g_Ek.set_data(t[:i+<span class="tk-n">1</span>], Ek[:i+<span class="tk-n">1</span>])
+    g_EM.set_data(t[:i+<span class="tk-n">1</span>], EM[:i+<span class="tk-n">1</span>])
+    <span class="tk-k">return</span> balok, pegas, g_Ep, g_Ek, g_EM
+
+ani = FuncAnimation(fig, update, frames=range(<span class="tk-n">0</span>, len(t), <span class="tk-n">4</span>), interval=<span class="tk-n">40</span>, blit=True)
+ani.save(<span class="tk-s">"pegas.gif"</span>, writer=<span class="tk-s">"pillow"</span>, fps=<span class="tk-n">25</span>)   <span class="tk-c"># simpan sebagai GIF</span>
+plt.show()
+<span class="tk-b">print</span>(<span class="tk-s">f"EM = {EM.mean():.2f} J"</span>)</code></pre>
+    </div>
+  </div>
+<figure class="fig"><img src="../assets/pegas.gif" alt="Animasi balok pada pegas: posisi balok dan grafik Ep, Ek, EM terhadap waktu" loading="lazy"><figcaption>Hasil animasi dari kode di atas (disimpan sebagai pegas.gif). Di komputer sendiri, plt.show() juga membuka jendela animasi interaktif. Perlu: pip install pillow.</figcaption></figure></section>
+
 <section aria-labelledby="h-exp">
   <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
   <ol class="explain">

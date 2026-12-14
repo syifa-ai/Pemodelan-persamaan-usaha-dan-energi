@@ -35,7 +35,7 @@ PAGES = [
         result_note="Cek cepat dari slide 6: v = √(2W/m) = √(2·336/2) = √336 ≈ 18,33 m/s. "
                     "Secara analitik, integralnya 5x⁴/4 + x² dan bernilai 320 + 16 = 336 J di x = 4.",
         result_src="Slide 6",
-        image=None,
+        image=None, anim=None,
     ),
     dict(
         slug="model-2-pengereman-mobil", file="slide09.py", slide=9,
@@ -65,7 +65,7 @@ PAGES = [
         result_note="Energi kinetik awal: ½ × 1.200 × 30² = 540.000 J. "
                     "Gaya rem rata-rata = −540.000 / 50 = −10.800 N.",
         result_src="Slide 9",
-        image=None,
+        image=None, anim=None,
     ),
     dict(
         slug="model-3-osilator-pegas", file="slide14.py", slide=14,
@@ -95,6 +95,10 @@ PAGES = [
                  ("T ≈ 0,31 s", "Periode getaran", "teal")],
         result_note="Ep dan Ek saling bertukar, sedangkan garis EM datar di 9 J. Itulah kekekalan energi mekanik.",
         result_src="Slide 12, 13, dan 14",
+        anim=dict(file="slide14_animasi.py", gif="pegas.gif",
+                  alt="Animasi balok pada pegas: posisi balok dan grafik Ep, Ek, EM terhadap waktu",
+                  text="Versi tambahan: balok bergerak bolak-balik pada pegas (panel atas) sementara grafik Ep, Ek, dan EM "
+                       "tergambar bertahap terhadap waktu (panel bawah). Perhitungannya sama dengan kode slide 14."),
         image=("slide13-grafik.png", "Grafik Ep, Ek, dan EM terhadap fase (satu siklus penuh), dari slide 13", "Slide 13"),
     ),
     dict(
@@ -130,6 +134,10 @@ PAGES = [
         result_note="Asumsi dari slide 16: gaya normal sama dengan mg, dan gesekan bekerja sepanjang 12 m. "
                     "Gaya gesek 2,94 N, sehingga Q = 2,94 × 12 = 35,28 J.",
         result_src="Slide 16 dan 17",
+        anim=dict(file="slide17_animasi.py", gif="gesekan.gif",
+                  alt="Animasi balok meluncur di lintasan kasar: EM turun dan kalor Q bertambah terhadap jarak",
+                  text="Versi tambahan: balok meluncur sejauh 12 m (panel atas) sementara energi mekanik turun dan kalor Q "
+                       "bertambah terhadap jarak (panel bawah). Perhitungannya sama dengan kode slide 17."),
         image=("slide16-grafik.png", "Grafik energi mekanik turun garis lurus saat meluncur, dari slide 16", "Slide 16"),
     ),
 ]
@@ -208,6 +216,25 @@ def nav_links(base, current=None):
     return "".join(items)
 
 
+def editor(cid, fname, code):
+    gutter = "\n".join(str(n) for n in range(1, code.count("\n") + 2))
+    return f"""  <div class="editor">
+    <div class="editor-bar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="fname">{fname}</span>
+      <button class="copy" type="button" data-target="{cid}" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>
+        <span class="lbl">Copy Code</span>
+      </button>
+    </div>
+    <div class="editor-body">
+      <pre class="gutter" aria-hidden="true">{gutter}</pre>
+      <pre class="code"><code id="{cid}" class="language-python">{highlight(code)}</code></pre>
+    </div>
+  </div>
+"""
+
+
 def render_page(i, p):
     code = (SITE / "code" / p["file"]).read_text(encoding="utf-8").rstrip("\n")
     nlines = code.count("\n") + 1
@@ -215,6 +242,16 @@ def render_page(i, p):
     base = "../"
     h = HEAD.format(title=esc(f'{p["title"]} · Slide {p["slide"]}'), desc=esc(p["desc"]),
                     base=base, nav=nav_links(base, p["slug"]))
+    anim_html = ""
+    if p["anim"]:
+        a = p["anim"]
+        acode = (SITE / "code" / a["file"]).read_text(encoding="utf-8").rstrip("\n")
+        anim_html = (f'<section aria-labelledby="h-anim"><div class="sect-head"><h2 id="h-anim">Versi animasi (matplotlib.animation)</h2>'
+                     f'<span class="src">Tambahan, bukan dari slide</span></div><p class="note" style="margin:0 0 14px">{esc(a["text"])}</p>\n'
+                     + editor(f"code-{i}-anim", a["file"], acode)
+                     + f'<figure class="fig"><img src="{base}assets/{a["gif"]}" alt="{esc(a["alt"])}" loading="lazy">'
+                     f'<figcaption>Hasil animasi dari kode di atas (disimpan sebagai {a["gif"]}). '
+                     f'Di komputer sendiri, plt.show() juga membuka jendela animasi interaktif. Perlu: pip install pillow.</figcaption></figure></section>\n')
     h += f"""<main class="wrap">
 <section class="hero">
   <p class="eyebrow">{esc(p["model"])}</p>
@@ -241,6 +278,7 @@ def render_page(i, p):
   </div>
 </section>
 
+{anim_html}
 <section aria-labelledby="h-exp">
   <div class="sect-head"><h2 id="h-exp">Penjelasan fungsi kode</h2></div>
   <ol class="explain">
